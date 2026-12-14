@@ -32,6 +32,7 @@ const run = async () => {
     const jobCollection = db.collection("jobs");
     const companyCollection = db.collection("companies")
 
+// Jobs related API
 
     // get jobs api
 
@@ -50,16 +51,24 @@ const run = async () => {
 
     app.post('/api/jobs', async (req, res) => {
         const job = req.body;
-        const result = await jobCollection.insertOne(job);
+        const newJob = {
+          ...job,
+          createdAt: new Date()
+        }
+        const result = await jobCollection.insertOne(newJob);
         res.send(result);
     })
     
 
-    // Company related APIS
+  // Company related APIS
 
     app.post('/api/companies', async(req, res) =>{
       const company = req.body;
-      const result = await companyCollection.insertOne(company);
+      const newCompany = {
+        ...company,
+        createdAt: new Date()
+      }
+      const result = await companyCollection.insertOne(newCompany);
       res.send(result);
     })
 
