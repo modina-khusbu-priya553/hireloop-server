@@ -31,10 +31,11 @@ const run = async () => {
     const db = client.db("hireloop_db");
     const jobCollection = db.collection("jobs");
     const companyCollection = db.collection("companies")
+    const usersCollection = db.collection("user")
 
 // Jobs related API
 
-    // get jobs api
+    // get for all jobs api
 
     app.get('/api/jobs', async(req, res) =>{
       const query = {};
@@ -46,6 +47,17 @@ const run = async () => {
       }
       const cursor = jobCollection.find(query);
       const result = await cursor.toArray();
+      res.send(result);
+    })
+
+    // get job details by job id
+
+    app.get('/api/jobs/:id', async (req, res) =>{
+      const id = req.params.id;
+      const query = {
+        _id: new ObjectId(id)
+      }
+      const result = await jobCollection.findOne(query);
       res.send(result);
     })
 
@@ -62,6 +74,20 @@ const run = async () => {
 
   // Company related APIS
 
+    // get for all companies data
+
+    app.get('/api/companies', async(req, res) =>{
+
+      const cursor = companyCollection.find();
+      const result = await cursor.toArray();
+      res.send(result);
+
+
+    })
+
+
+    // POST for company registration
+
     app.post('/api/companies', async(req, res) =>{
       const company = req.body;
       const newCompany = {
@@ -72,7 +98,7 @@ const run = async () => {
       res.send(result);
     })
 
-    // get 
+    // get for specific company with id
 
     app.get('/api/my/companies', async(req, res) =>{
       const query = {};
@@ -83,6 +109,17 @@ const run = async () => {
 
       const result = await companyCollection.findOne(query);
       res.send(result);
+    })
+
+//Users related api
+
+    app.get('/api/users', async(req, res) =>{
+
+      const cursor = usersCollection.find();
+      const result = await cursor.toArray();
+      res.send(result);
+
+
     })
 
    
