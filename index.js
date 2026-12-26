@@ -30,8 +30,9 @@ const run = async () => {
     // create folder in database 
     const db = client.db("hireloop_db");
     const jobCollection = db.collection("jobs");
-    const companyCollection = db.collection("companies")
-    const usersCollection = db.collection("user")
+    const companyCollection = db.collection("companies");
+    const usersCollection = db.collection("user");
+    const jobApplicationCollection = db.collection("applications")
 
 // Jobs related API
 
@@ -61,6 +62,7 @@ const run = async () => {
       res.send(result);
     })
 
+    // post job by the recruiter
     app.post('/api/jobs', async (req, res) => {
         const job = req.body;
         const newJob = {
@@ -69,6 +71,18 @@ const run = async () => {
         }
         const result = await jobCollection.insertOne(newJob);
         res.send(result);
+    })
+
+    // post job application by the job seeker
+
+    app.post('/api/application', async (req, res) =>{
+      const application = req.body;
+      const newApplication = {
+        ...application,
+        createdAt: new Date()
+      }
+      const result = await jobApplicationCollection.insertOne(newApplication);
+      res.send(result);
     })
     
 
