@@ -32,7 +32,8 @@ const run = async () => {
     const jobCollection = db.collection("jobs");
     const companyCollection = db.collection("companies");
     const usersCollection = db.collection("user");
-    const jobApplicationCollection = db.collection("applications")
+    const jobApplicationCollection = db.collection("applications");
+    const planCollection = db.collection("plans");
 
 // Jobs related API
 
@@ -73,7 +74,7 @@ const run = async () => {
         res.send(result);
     })
 
-    // post job application by the job seeker
+  // post job application by the job seeker
 
     app.post('/api/application', async (req, res) =>{
       const application = req.body;
@@ -82,6 +83,23 @@ const run = async () => {
         createdAt: new Date()
       }
       const result = await jobApplicationCollection.insertOne(newApplication);
+      res.send(result);
+    })
+
+    // GET job with login applicant and job id
+
+    app.get('/api/my/application', async (req, res) =>{
+      const query = {};
+      if(req.query.applicantId){
+        query.applicantId = req.query.applicantId;
+      }
+
+      if (req.query.jobId){
+        query.jobId = req.query.jobId;
+      }
+
+      const cursor = jobApplicationCollection.find(query);
+      const result = await cursor.toArray();
       res.send(result);
     })
     
@@ -133,6 +151,22 @@ const run = async () => {
       const result = await cursor.toArray();
       res.send(result);
 
+
+    })
+
+
+  // Plans related Api
+    
+
+    // GET plans api
+    app.get('/api/plans', async(req,res) =>{
+      const query = {}
+       if(req.query.plan_id){
+        query.plan_id = req.query.plan_id;
+      }
+
+      const plan = await planCollection.findOne(query);
+      res.send(plan);
 
     })
 
