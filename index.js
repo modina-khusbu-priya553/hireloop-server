@@ -34,6 +34,7 @@ const run = async () => {
     const usersCollection = db.collection("user");
     const jobApplicationCollection = db.collection("applications");
     const planCollection = db.collection("plans");
+    const subscriptionCollection = db.collection("subscriptions");
 
 // Jobs related API
 
@@ -168,6 +169,19 @@ const run = async () => {
       const plan = await planCollection.findOne(query);
       res.send(plan);
 
+    })
+
+    // Post Subscription api
+
+    app.post('/api/subscriptions', async(req,res) =>{
+      const data = req.body;
+      const subsInfo = {
+        ...data,
+        createdAt: new Date()
+      }
+
+      const result = await subscriptionCollection.insertOne(subsInfo);
+      res.send(result);
     })
 
    
