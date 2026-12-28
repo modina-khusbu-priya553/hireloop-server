@@ -173,16 +173,58 @@ const run = async () => {
 
     // Post Subscription api
 
-    app.post('/api/subscriptions', async(req,res) =>{
-      const data = req.body;
-      const subsInfo = {
-        ...data,
-        createdAt: new Date()
-      }
+   // Post Subscription api
+  app.post('/api/subscriptions', async (req, res) => {
+    const data = req.body;
+    console.log("subscription data:", data);
 
-      const result = await subscriptionCollection.insertOne(subsInfo);
-      res.send(result);
-    })
+    if (!data.email || !data.planId) {
+      return res.status(400).send({ message: "email and planId are required" });
+    }
+
+    // already saved for this payment? then do nothing (insert er AGE check)
+    const exists = await subscriptionCollection.findOne({ stripeSessionId: data.stripeSessionId });
+    if (exists) return res.send({ alreadySaved: true });
+
+    // the plan lasts 1 month from now
+    const expiresAt = new Date();
+    expiresAt.setMonth(expiresAt.getMonth() + 1);
+
+    // save the subscription
+    const subsInfo = {
+      ...data,
+      createdAt: new Date(),
+      expiresAt,
+    };
+
+
+    await subscriptionCollection.insertOne(subsInfo);
+
+    // update the user's plan
+    const filter = { email: data.email.toLowerCase() };
+    const updateDocument = {
+      $set: { plan: data.planId },
+    };
+
+    const updateResult = await usersCollection.updateOne(filter, updateDocument);
+    console.log("plan update:", updateResult);
+    res.send(updateResult);
+  });
+
+  // the user's subscription that is not expired yet
+  app.get('/api/subscriptions/active', async (req, res) => {
+    const email = (req.query.email || "").toLowerCase();
+
+    const subscription = await subscriptionCollection.findOne(
+      { email, expiresAt: { $gt: new Date() } },
+      { sort: { createdAt: -1 } }
+    );
+
+    res.json(subscription);
+  });
+    
+
+   
 
    
 
