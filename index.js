@@ -105,7 +105,7 @@ const run = async () => {
     })
     
 
-  // Company related APIS
+// Company related APIS
 
     // get for all companies data
 
@@ -141,6 +141,20 @@ const run = async () => {
       }
 
       const result = await companyCollection.findOne(query);
+      res.send(result);
+    })
+
+    // Update company status by Admin 
+    app.patch('/api/companies/:id', async(req, res) =>{
+      const id = req.params.id;
+      const updatedCompany = req.body;
+      const filter = {_id: new ObjectId(id)};
+      const updatedDoc = {
+        $set: {
+          status: updatedCompany.status
+        }
+      }
+      const result = await companyCollection.updateOne(filter, updatedDoc);
       res.send(result);
     })
 
